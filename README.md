@@ -13,7 +13,8 @@ Native PDF rendering, text search and table of contents for **Godot 4.7+**, as a
 ## Add RabidPDF to a new Godot project
 
 **1. Get the addon files.** Either:
-- download the `rabidpdf-addon` artifact from a successful run on the [Actions page](https://github.com/jrommann/rabidpdf-godot/actions) (it contains all platforms; GitHub requires you to be signed in to download artifacts), or
+- download `RabidPDF-vX.Y.Z.zip` from the [Releases page](https://github.com/jrommann/rabidpdf-godot/releases) (all platforms; unzip it into your project folder so that `addons/rabidpdf/` lands inside it), or
+- download the `rabidpdf-addon` artifact of a recent CI run on the [Actions page](https://github.com/jrommann/rabidpdf-godot/actions) (same contents; needs a GitHub login), or
 - build it yourself, see [Building](#building-from-source) below. This produces `PDFTesting/addons/rabidpdf/bin/`.
 
 **2. Copy the folder into your project.** You need `rabidpdf.gdextension` and the `bin/` folder next to it:
@@ -23,6 +24,7 @@ your_project/
   addons/
     rabidpdf/
       rabidpdf.gdextension
+      plugin.cfg, plugin.gd
       LICENSE
       demo/               (optional: viewer scene and a tabbed demo, safe to delete)
       bin/
@@ -34,7 +36,7 @@ your_project/
 
 The `.gdextension` file always has to sit in `res://addons/rabidpdf/` unless you edit the library paths inside it. Each platform's PDFium library (`pdfium.dll`, `libpdfium.so`, `libpdfium.dylib`) must stay in the same folder as the extension library.
 
-**3. Reload the project.** Close and reopen the project (or restart the editor). There is no plugin to enable; Godot loads the extension automatically. Check the Output panel for errors, and confirm it loaded:
+**3. Reload the project.** Close and reopen the project (or restart the editor). The extension loads automatically. Enabling the *RabidPDF* entry under Project Settings > Plugins is optional; it only makes the addon and its version visible there. Check the Output panel for errors, and confirm it loaded:
 
 ```gdscript
 print(ClassDB.class_exists("PDFDocument"))  # true
@@ -83,6 +85,7 @@ A complete example ships inside the addon, in `addons/rabidpdf/demo/`: `pdf_view
 | `search(query, case_sensitive = false, whole_word = false) -> Array` | One dictionary per matching page, in page order: `{page, count, snippet}` (`page` is 0-based, `snippet` is context around the first match). Empty query returns `[]`. |
 | `get_outline() -> Array` | Table of contents as nested `{title, page, children}` dictionaries. `page` is 0-based, or `-1` when the entry has no target inside the document. Empty when the PDF has no outline. |
 | `get_last_error() -> String` | Message from the last failed call. |
+| `PDFDocument.get_version() -> String` | Static. The addon version, e.g. `"1.0.0"`. |
 
 `open` returns `ERR_FILE_CANT_OPEN` (file missing), `ERR_FILE_CORRUPT` (not a valid PDF), `ERR_INVALID_PARAMETER` (password needed or wrong) or `ERR_INVALID_DATA` (empty buffer).
 
@@ -107,6 +110,14 @@ scons platform=windows target=template_release arch=x86_64 -j8
 Use `platform=linux arch=x86_64|arm64` or `platform=macos arch=universal` on those systems. The output, including the matching PDFium library, goes to `PDFTesting/addons/rabidpdf/bin/`. The GitHub Actions workflow (`.github/workflows/build.yml`) does exactly this on all four targets, runs the tests and uploads the result.
 
 `tools/fetch_pdfium.py <os> <arch> [tag]` downloads from [pdfium-binaries](https://github.com/bblanchon/pdfium-binaries); CI pins `chromium/8218`. Close the Godot editor before rebuilding a debug library on Windows, since it keeps the DLL loaded.
+
+## Versioning and releases
+
+The version lives in the `VERSION` file (semantic versioning) and is compiled into the extension; `plugin.cfg` carries the same number, and a unit test fails if they drift apart. To release:
+
+1. Change `VERSION` and the `version` line in `PDFTesting/addons/rabidpdf/plugin.cfg`, commit.
+2. `git tag v1.0.1 && git push origin v1.0.1`
+3. CI builds all platforms, runs the tests, checks the tag equals `v` + `VERSION`, and publishes a GitHub Release with `RabidPDF-v1.0.1.zip`.
 
 ## Tests
 
