@@ -67,7 +67,11 @@ jobs:
         working-directory: PDFTesting
         env:
           GODOT_BIN: ${{ steps.godot.outputs.bin }}
-        run: bash addons/gdUnit4/runtest.sh -a res://tests --continue
+        # runtest.sh starts Godot with a window, which fails on display-less runners,
+        # so call the gdUnit4 command-line tool directly in headless mode.
+        run: >
+          "$GODOT_BIN" --headless --path . -s -d --remote-debug tcp://127.0.0.1:0
+          res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --continue --ignoreHeadlessMode
 
       - name: Upload test reports
         if: always()
