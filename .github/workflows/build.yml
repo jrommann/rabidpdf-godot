@@ -3,6 +3,7 @@ name: build
 on:
   push:
     branches: [main, master]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -103,9 +104,42 @@ jobs:
           mkdir -p dist/addons/rabidpdf
           cp -r bin dist/addons/rabidpdf/bin
           cp PDFTesting/addons/rabidpdf/rabidpdf.gdextension dist/addons/rabidpdf/
+          cp PDFTesting/addons/rabidpdf/plugin.cfg PDFTesting/addons/rabidpdf/plugin.gd dist/addons/rabidpdf/
           cp -r PDFTesting/addons/rabidpdf/demo dist/addons/rabidpdf/demo
           cp LICENSE dist/addons/rabidpdf/LICENSE
       - uses: actions/upload-artifact@v4
         with:
           name: rabidpdf-addon
           path: dist
+
+  release:
+    # Runs only for version tags (e.g. v1.0.0): publishes the assembled addon as a GitHub Release.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches VERSION
+        run: |
+          if [ "${GITHUB_REF_NAME}" != "v$(cat VERSION)" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match VERSION file (v$(cat VERSION))" >&2
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: rabidpdf-addon
+          path: dist
+
+      - name: Zip addon
+        run: cd dist && zip -r "../RabidPDF-${GITHUB_REF_NAME}.zip" addons
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "RabidPDF-${GITHUB_REF_NAME}.zip" \
+            --title "RabidPDF ${GITHUB_REF_NAME}" --generate-notes
