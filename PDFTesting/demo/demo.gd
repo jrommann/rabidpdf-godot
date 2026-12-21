@@ -63,9 +63,8 @@ func _search(jump_to_first: bool) -> void:
 	var total := 0
 	for h in hits:
 		total += h["count"]
-		var idx := results.add_item("p. %d  (%d)  %s" % [h["page"] + 1, h["count"], h["snippet"]])
+		var idx := results.add_item("Page %d  (%d)" % [h["page"] + 1, h["count"]])
 		results.set_item_metadata(idx, h["page"])
-		results.set_item_tooltip(idx, h["snippet"])
 	status.text = "%d matches on %d pages" % [total, hits.size()] if hits.size() > 0 else "No matches"
 	# Live searches leave the page alone so it doesn't flip while typing.
 	if jump_to_first and hits.size() > 0:
