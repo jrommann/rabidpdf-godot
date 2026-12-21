@@ -103,6 +103,8 @@ jobs:
           mkdir -p dist/addons/rabidpdf
           cp -r bin dist/addons/rabidpdf/bin
           cp PDFTesting/addons/rabidpdf/rabidpdf.gdextension dist/addons/rabidpdf/
+          cp -r PDFTesting/addons/rabidpdf/demo dist/addons/rabidpdf/demo
+          cp LICENSE dist/addons/rabidpdf/LICENSE
       - uses: actions/upload-artifact@v4
         with:
           name: rabidpdf-addon
