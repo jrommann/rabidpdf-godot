@@ -11,7 +11,7 @@ func _ready() -> void:
 		var view := tabs.get_tab_control(i) as PDFView
 		view.opened.connect(_on_view_opened.bind(i))
 	# Tab 1 starts with the bundled sample; the others wait for Open PDF...
-	(tabs.get_tab_control(0) as PDFView).open_pdf("res://demo/sample.pdf")
+	(tabs.get_tab_control(0) as PDFView).open_pdf("res://addons/rabidpdf/demo/sample.pdf")
 
 func _on_view_opened(path: String, tab_index: int) -> void:
 	var title := path.get_file().get_basename()

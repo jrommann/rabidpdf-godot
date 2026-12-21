@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-const SAMPLE := "res://demo/sample.pdf"
+const SAMPLE := "res://addons/rabidpdf/demo/sample.pdf"
 
 var doc: PDFDocument
 

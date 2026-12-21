@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate PDFTesting/demo/sample.pdf: 2 pages of text plus a 3-entry outline."""
+"""Regenerate PDFTesting/addons/rabidpdf/demo/sample.pdf: 2 pages of text plus a 3-entry outline."""
 import pathlib
 
 def build() -> bytes:
@@ -28,6 +28,6 @@ def build() -> bytes:
     out += f"trailer\n<< /Size 12 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
     return out
 
-target = pathlib.Path(__file__).resolve().parent.parent / "PDFTesting" / "demo" / "sample.pdf"
+target = pathlib.Path(__file__).resolve().parent.parent / "PDFTesting" / "addons" / "rabidpdf" / "demo" / "sample.pdf"
 target.write_bytes(build())
 print("wrote", target)
