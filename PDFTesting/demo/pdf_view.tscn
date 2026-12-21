@@ -30,13 +30,16 @@ text = "Prev"
 layout_mode = 2
 text = "Next"
 
+[node name="PageText" type="Label" parent="VBox/Bar"]
+layout_mode = 2
+text = "Page"
+
 [node name="PageSpin" type="SpinBox" parent="VBox/Bar"]
 layout_mode = 2
 min_value = 1.0
 max_value = 1.0
 value = 1.0
 rounded = true
-prefix = "Page"
 
 [node name="TotalPages" type="Label" parent="VBox/Bar"]
 layout_mode = 2
