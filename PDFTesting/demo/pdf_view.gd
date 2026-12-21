@@ -18,6 +18,7 @@ var _search_timer := Timer.new()
 @onready var rect: TextureRect = $VBox/Body/Page
 @onready var label: Label = $VBox/Bar/Label # error messages only
 @onready var page_spin: SpinBox = $VBox/Bar/PageSpin
+@onready var total_pages: Label = $VBox/Bar/TotalPages
 @onready var dialog: FileDialog = $FileDialog
 @onready var query: LineEdit = $VBox/SearchBar/Query
 @onready var match_case: CheckBox = $VBox/SearchBar/MatchCase
@@ -62,7 +63,7 @@ func open_pdf(path: String) -> void:
 	doc = new_doc
 	var count := doc.get_page_count()
 	page_spin.max_value = count
-	page_spin.suffix = "/ %d" % count
+	total_pages.text = "/ %d" % count
 	print("opened ", path, " pages=", doc.get_page_count())
 	opened.emit(path)
 	results.clear()

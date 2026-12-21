@@ -37,7 +37,10 @@ max_value = 1.0
 value = 1.0
 rounded = true
 prefix = "Page"
-suffix = "/ 1"
+
+[node name="TotalPages" type="Label" parent="VBox/Bar"]
+layout_mode = 2
+text = "/ 1"
 
 [node name="Label" type="Label" parent="VBox/Bar"]
 layout_mode = 2
