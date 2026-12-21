@@ -1,40 +1,54 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cr0fpwmnxb0pd"]
 
-[ext_resource type="Script" path="res://addons/rabidpdf/demo/demo.gd" id="1"]
+[ext_resource type="Script" uid="uid://bulls16vgodwp" path="res://addons/rabidpdf/demo/demo.gd" id="1"]
 [ext_resource type="PackedScene" path="res://addons/rabidpdf/demo/pdf_view.tscn" id="2"]
 
-[node name="Demo" type="Control"]
+[node name="Demo" type="Control" unique_id=338009983]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1")
 
-[node name="VBox" type="VBoxContainer" parent="."]
+[node name="VBox" type="VBoxContainer" parent="." unique_id=1920062775]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Tabs" type="TabContainer" parent="VBox"]
+[node name="Tabs" type="TabContainer" parent="VBox" unique_id=812653041]
 layout_mode = 2
 size_flags_vertical = 3
+current_tab = 0
 
-[node name="Empty 1" parent="VBox/Tabs" instance=ExtResource("2")]
+[node name="Empty 1" parent="VBox/Tabs" unique_id=1287293144 instance=ExtResource("2")]
 layout_mode = 2
+metadata/_tab_index = 0
 
-[node name="Empty 2" parent="VBox/Tabs" instance=ExtResource("2")]
+[node name="Empty 2" parent="VBox/Tabs" unique_id=845315940 instance=ExtResource("2")]
+visible = false
 layout_mode = 2
+metadata/_tab_index = 1
 
-[node name="Empty 3" parent="VBox/Tabs" instance=ExtResource("2")]
+[node name="Empty 3" parent="VBox/Tabs" unique_id=883149015 instance=ExtResource("2")]
+visible = false
 layout_mode = 2
+metadata/_tab_index = 2
 
-[node name="Empty 4" parent="VBox/Tabs" instance=ExtResource("2")]
+[node name="Empty 4" parent="VBox/Tabs" unique_id=1596719251 instance=ExtResource("2")]
+visible = false
 layout_mode = 2
+metadata/_tab_index = 3
 
-[node name="Empty 5" parent="VBox/Tabs" instance=ExtResource("2")]
+[node name="Empty 5" parent="VBox/Tabs" unique_id=485709007 instance=ExtResource("2")]
+visible = false
 layout_mode = 2
+metadata/_tab_index = 4
 
-[node name="Version" type="Label" parent="VBox"]
+[node name="Version" type="Label" parent="VBox" unique_id=1147257989]
 layout_mode = 2
 horizontal_alignment = 2
