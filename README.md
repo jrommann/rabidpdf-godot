@@ -1,6 +1,6 @@
 # RabidPDF
 
-> **Disclaimer:** This project was written by AI ([Claude](https://claude.com/claude-code)) and verified by a human.
+> **Disclaimer:** This project was written with AI assistance and verified by a human.
 
 Native PDF rendering, text search and table of contents for **Godot 4.7+**, as a GDExtension. Built on [PDFium](https://github.com/bblanchon/pdfium-binaries) (prebuilt shared libraries) and godot-cpp 10.0.1.
 
