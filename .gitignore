@@ -77,3 +77,13 @@ $RECYCLE.BIN/
 
 # NFS temporary files
 .nfs*
+### RabidPDF
+.sconsign*.dblite
+.scons_cache/
+*.pdb
+*.ilk
+godot-bin/
+thirdparty/pdfium/
+PDFTesting/addons/rabidpdf/bin/
+PDFTesting/reports/
+skills/
