@@ -1,0 +1,136 @@
+extends GdUnitTestSuite
+
+const SAMPLE := "res://demo/sample.pdf"
+
+var doc: PDFDocument
+
+func before_test() -> void:
+	doc = PDFDocument.new()
+
+func after_test() -> void:
+	doc.close()
+
+func _count_non_white(img: Image) -> int:
+	var n := 0
+	for y in img.get_height():
+		for x in img.get_width():
+			if img.get_pixel(x, y) != Color.WHITE:
+				n += 1
+	return n
+
+func test_class_registered() -> void:
+	assert_bool(ClassDB.class_exists("PDFDocument")).is_true()
+
+func test_closed_document_defaults() -> void:
+	assert_bool(doc.is_open()).is_false()
+	assert_int(doc.get_page_count()).is_equal(0)
+	assert_vector(doc.get_page_size(0)).is_equal(Vector2.ZERO)
+
+func test_open_valid_file() -> void:
+	assert_int(doc.open(SAMPLE)).is_equal(OK)
+	assert_bool(doc.is_open()).is_true()
+	assert_int(doc.get_page_count()).is_equal(2)
+	assert_str(doc.get_last_error()).is_empty()
+
+func test_open_with_unneeded_password() -> void:
+	assert_int(doc.open(SAMPLE, "secret")).is_equal(OK)
+
+func test_open_missing_file() -> void:
+	assert_int(doc.open("res://does_not_exist.pdf")).is_equal(ERR_FILE_CANT_OPEN)
+	assert_bool(doc.is_open()).is_false()
+	assert_str(doc.get_last_error()).is_not_empty()
+
+func test_open_from_buffer() -> void:
+	var bytes := FileAccess.get_file_as_bytes(SAMPLE)
+	assert_int(doc.open_from_buffer(bytes)).is_equal(OK)
+	assert_int(doc.get_page_count()).is_equal(2)
+
+func test_open_empty_buffer() -> void:
+	assert_int(doc.open_from_buffer(PackedByteArray())).is_equal(ERR_INVALID_DATA)
+
+func test_open_garbage_buffer() -> void:
+	assert_int(doc.open_from_buffer(PackedByteArray([1, 2, 3, 4]))).is_equal(ERR_FILE_CORRUPT)
+	assert_bool(doc.is_open()).is_false()
+	assert_str(doc.get_last_error()).is_not_empty()
+
+func test_failed_open_closes_previous_document() -> void:
+	doc.open(SAMPLE)
+	doc.open_from_buffer(PackedByteArray([1, 2, 3]))
+	assert_bool(doc.is_open()).is_false()
+
+func test_page_size() -> void:
+	doc.open(SAMPLE)
+	assert_vector(doc.get_page_size(0)).is_equal(Vector2(400, 300))
+	assert_vector(doc.get_page_size(1)).is_equal(Vector2(400, 300))
+	assert_vector(doc.get_page_size(2)).is_equal(Vector2.ZERO)
+	assert_vector(doc.get_page_size(-1)).is_equal(Vector2.ZERO)
+
+func test_render_scales(scale: float, expected: Vector2i, test_parameters := [
+		[0.5, Vector2i(200, 150)],
+		[1.0, Vector2i(400, 300)],
+		[2.0, Vector2i(800, 600)],
+]) -> void:
+	doc.open(SAMPLE)
+	var img := doc.render_page(0, scale)
+	assert_object(img).is_not_null()
+	assert_vector(img.get_size()).is_equal(expected)
+	assert_int(img.get_format()).is_equal(Image.FORMAT_RGBA8)
+	assert_int(_count_non_white(img)).is_greater(0)
+
+func test_render_shows_red_rectangle() -> void:
+	doc.open(SAMPLE)
+	var img := doc.render_page(0, 1.0)
+	# Red box spans x 40..160, y 60..100 from the bottom of a 300pt page.
+	assert_that(img.get_pixel(100, 300 - 80)).is_equal(Color.RED)
+	assert_that(img.get_pixel(5, 5)).is_equal(Color.WHITE)
+
+func test_render_transparent_background() -> void:
+	doc.open(SAMPLE)
+	var img := doc.render_page(0, 1.0, Color(0, 0, 0, 0))
+	assert_float(img.get_pixel(5, 5).a).is_equal(0.0)
+
+func test_render_custom_background() -> void:
+	doc.open(SAMPLE)
+	var img := doc.render_page(0, 1.0, Color(0, 0, 1, 1))
+	assert_that(img.get_pixel(5, 5)).is_equal(Color(0, 0, 1, 1))
+
+func test_render_out_of_range_page() -> void:
+	doc.open(SAMPLE)
+	assert_object(doc.render_page(99)).is_null()
+	assert_object(doc.render_page(-1)).is_null()
+
+func test_render_invalid_scale() -> void:
+	doc.open(SAMPLE)
+	assert_object(doc.render_page(0, 0.0)).is_null()
+	assert_object(doc.render_page(0, -1.0)).is_null()
+
+func test_render_oversize_rejected() -> void:
+	doc.open(SAMPLE)
+	assert_object(doc.render_page(0, 1000.0)).is_null()
+	assert_str(doc.get_last_error()).contains("out of range")
+
+func test_render_when_closed() -> void:
+	assert_object(doc.render_page(0)).is_null()
+
+func test_close_is_idempotent_and_reopenable() -> void:
+	doc.open(SAMPLE)
+	doc.close()
+	doc.close()
+	assert_bool(doc.is_open()).is_false()
+	assert_int(doc.open(SAMPLE)).is_equal(OK)
+	assert_int(doc.get_page_count()).is_equal(2)
+
+func test_repeated_open_render_close() -> void:
+	for i in 100:
+		var d := PDFDocument.new()
+		assert_int(d.open(SAMPLE)).is_equal(OK)
+		assert_object(d.render_page(i % 2)).is_not_null()
+		d.close()
+
+func test_independent_documents() -> void:
+	var other := PDFDocument.new()
+	doc.open(SAMPLE)
+	other.open(SAMPLE)
+	doc.close()
+	assert_int(other.get_page_count()).is_equal(2)
+	assert_object(other.render_page(1)).is_not_null()
