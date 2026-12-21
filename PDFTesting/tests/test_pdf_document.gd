@@ -206,3 +206,19 @@ func test_outline_missing_in_pdf() -> void:
 	var pdf := "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>\nendobj\ntrailer\n<< /Root 1 0 R /Size 4 >>\n%%EOF\n"
 	assert_int(doc.open_from_buffer(pdf.to_utf8_buffer())).is_equal(OK)
 	assert_int(doc.get_outline().size()).is_equal(0)
+
+# --- version ---------------------------------------------------------------
+
+func test_version_is_semver() -> void:
+	var rx := RegEx.create_from_string("^\\d+\\.\\d+\\.\\d+$")
+	assert_object(rx.search(PDFDocument.get_version())).is_not_null()
+
+func test_version_matches_plugin_cfg() -> void:
+	var cfg := ConfigFile.new()
+	assert_int(cfg.load("res://addons/rabidpdf/plugin.cfg")).is_equal(OK)
+	assert_str(cfg.get_value("plugin", "version")).is_equal(PDFDocument.get_version())
+
+func test_version_matches_version_file() -> void:
+	var path := ProjectSettings.globalize_path("res://").path_join("../VERSION").simplify_path()
+	assert_bool(FileAccess.file_exists(path)).is_true()
+	assert_str(FileAccess.get_file_as_string(path).strip_edges()).is_equal(PDFDocument.get_version())
