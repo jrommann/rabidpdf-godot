@@ -20,18 +20,28 @@ sources = Glob("src/*.cpp")
 if platform == "windows":
     env.Append(LIBPATH=[os.path.join(pdfium_dir, "lib")], LIBS=["pdfium.dll"])
     runtime = os.path.join(pdfium_dir, "bin", "pdfium.dll")
+    runtime_dest = os.path.join(addon_bin, "pdfium.dll")
     post = [Copy("$TARGET", "$SOURCE")]
 elif platform == "linux":
-    env.Append(LIBPATH=[os.path.join(pdfium_dir, "lib")], LIBS=["pdfium"], LINKFLAGS=["-Wl,-rpath,'$$ORIGIN'"])
+    # x86_64 and arm64 both ship a libpdfium.so, so each gets its own folder to avoid clobbering.
+    # In an exported game Godot places it next to the executable, hence both rpath entries.
+    arch_dir = f"linux-{arch}"
+    env.Append(
+        LIBPATH=[os.path.join(pdfium_dir, "lib")],
+        LIBS=["pdfium"],
+        LINKFLAGS=[f"-Wl,-rpath,'$$ORIGIN:$$ORIGIN/{arch_dir}'"],
+    )
     runtime = os.path.join(pdfium_dir, "lib", "libpdfium.so")
+    runtime_dest = os.path.join(addon_bin, arch_dir, "libpdfium.so")
     post = [Copy("$TARGET", "$SOURCE")]
 else:  # macos: link against the copy in the addon bin dir, whose install name is rewritten
     runtime = os.path.join(pdfium_dir, "lib", "libpdfium.dylib")
+    runtime_dest = os.path.join(addon_bin, "libpdfium.dylib")
     env.Append(LIBPATH=[addon_bin], LIBS=["pdfium"], LINKFLAGS=["-Wl,-rpath,@loader_path"])
     post = [Copy("$TARGET", "$SOURCE"), "install_name_tool -id @rpath/libpdfium.dylib $TARGET"]
 
 library = env.SharedLibrary(f"{addon_bin}/librabidpdf{env['suffix']}{env['SHLIBSUFFIX']}", source=sources)
-copy = env.Command(os.path.join(addon_bin, os.path.basename(runtime)), runtime, post)
+copy = env.Command(runtime_dest, runtime, post)
 env.Depends(library, copy)  # PDFium must be in place before linking (matters on macOS)
 env.NoCache(library)
 Default(library, copy)

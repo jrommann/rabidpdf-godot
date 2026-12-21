@@ -15,6 +15,6 @@ macos.release = "res://addons/rabidpdf/bin/librabidpdf.macos.template_release.un
 
 [dependencies]
 windows.x86_64 = { "res://addons/rabidpdf/bin/pdfium.dll": "" }
-linux.x86_64 = { "res://addons/rabidpdf/bin/libpdfium.so": "" }
-linux.arm64 = { "res://addons/rabidpdf/bin/libpdfium.so": "" }
+linux.x86_64 = { "res://addons/rabidpdf/bin/linux-x86_64/libpdfium.so": "" }
+linux.arm64 = { "res://addons/rabidpdf/bin/linux-arm64/libpdfium.so": "" }
 macos = { "res://addons/rabidpdf/bin/libpdfium.dylib": "" }
