@@ -33,9 +33,47 @@ text = "Next"
 [node name="Label" type="Label" parent="VBox/Bar"]
 layout_mode = 2
 
-[node name="Page" type="TextureRect" parent="VBox"]
+[node name="SearchBar" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+
+[node name="Query" type="LineEdit" parent="VBox/SearchBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Search text in PDF..."
+clear_button_enabled = true
+
+[node name="MatchCase" type="CheckBox" parent="VBox/SearchBar"]
+layout_mode = 2
+text = "Match case"
+
+[node name="WholeWord" type="CheckBox" parent="VBox/SearchBar"]
+layout_mode = 2
+text = "Whole word"
+
+[node name="Search" type="Button" parent="VBox/SearchBar"]
+layout_mode = 2
+text = "Search"
+
+[node name="Status" type="Label" parent="VBox/SearchBar"]
+layout_mode = 2
+
+[node name="Body" type="HSplitContainer" parent="VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+split_offset = 320
+
+[node name="Results" type="ItemList" parent="VBox/Body"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+auto_height = true
+allow_reselect = true
+text_overrun_behavior = 0
+max_text_lines = 4
+same_column_width = true
+
+[node name="Page" type="TextureRect" parent="VBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
 expand_mode = 1
 stretch_mode = 5
 
