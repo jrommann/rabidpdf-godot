@@ -9,7 +9,8 @@ const SEARCH_DELAY := 0.25 # seconds of typing pause before a live search runs
 var _search_timer := Timer.new()
 
 @onready var rect: TextureRect = $VBox/Body/Page
-@onready var label: Label = $VBox/Bar/Label
+@onready var label: Label = $VBox/Bar/Label # error messages only
+@onready var page_spin: SpinBox = $VBox/Bar/PageSpin
 @onready var dialog: FileDialog = $FileDialog
 @onready var query: LineEdit = $VBox/SearchBar/Query
 @onready var match_case: CheckBox = $VBox/SearchBar/MatchCase
@@ -38,6 +39,9 @@ func _ready() -> void:
 	results.item_selected.connect(_on_result_selected)
 	rect.gui_input.connect(_on_page_input)
 	contents.item_selected.connect(_on_contents_selected)
+	# Only typing or using the spinner arrows emits this; every other page change
+	# goes through _show(), which updates the spinner with set_value_no_signal().
+	page_spin.value_changed.connect(func(v: float): _show(int(v) - 1))
 	_open("res://demo/sample.pdf")
 
 func _open(path: String) -> void:
@@ -48,6 +52,9 @@ func _open(path: String) -> void:
 		label.text = "Could not open %s: %s" % [path.get_file(), new_doc.get_last_error()]
 		return
 	doc = new_doc
+	var count := doc.get_page_count()
+	page_spin.max_value = count
+	page_spin.suffix = "/ %d" % count
 	print("opened ", path, " pages=", doc.get_page_count())
 	results.clear()
 	status.text = ""
@@ -126,4 +133,5 @@ func _show(i: int) -> void:
 		label.text = doc.get_last_error()
 		return
 	rect.texture = ImageTexture.create_from_image(img)
-	label.text = "Page %d / %d" % [i + 1, doc.get_page_count()]
+	label.text = ""
+	page_spin.set_value_no_signal(i + 1)
