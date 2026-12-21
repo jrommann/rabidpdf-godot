@@ -18,6 +18,10 @@ anchor_bottom = 1.0
 [node name="Bar" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
 
+[node name="Open" type="Button" parent="VBox/Bar"]
+layout_mode = 2
+text = "Open PDF..."
+
 [node name="Prev" type="Button" parent="VBox/Bar"]
 layout_mode = 2
 text = "Prev"
@@ -34,3 +38,12 @@ layout_mode = 2
 size_flags_vertical = 3
 expand_mode = 1
 stretch_mode = 5
+
+[node name="FileDialog" type="FileDialog" parent="."]
+title = "Open a PDF"
+size = Vector2i(800, 500)
+ok_button_text = "Open"
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.pdf ; PDF Documents")
+use_native_dialog = true
