@@ -70,6 +70,7 @@ allow_reselect = true
 [node name="Page" type="TextureRect" parent="VBox/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 0
 expand_mode = 1
 stretch_mode = 5
 

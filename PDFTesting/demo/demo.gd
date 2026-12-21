@@ -34,6 +34,7 @@ func _ready() -> void:
 	$VBox/SearchBar/Search.pressed.connect(_search.bind(true))
 	query.text_submitted.connect(func(_t): _search(true))
 	results.item_selected.connect(_on_result_selected)
+	rect.gui_input.connect(_on_page_input)
 	_open("res://demo/sample.pdf")
 
 func _open(path: String) -> void:
@@ -70,6 +71,16 @@ func _search(jump_to_first: bool) -> void:
 	if jump_to_first and hits.size() > 0:
 		results.select(0)
 		_on_result_selected(0)
+
+# Mouse wheel over the page: up = previous page, down = next page.
+func _on_page_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_show(page - 1)
+			rect.accept_event()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_show(page + 1)
+			rect.accept_event()
 
 func _on_result_selected(index: int) -> void:
 	_show(results.get_item_metadata(index))
