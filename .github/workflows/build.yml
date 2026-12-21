@@ -103,6 +103,9 @@ jobs:
         run: |
           mkdir -p dist/addons/rabidpdf
           cp -r bin dist/addons/rabidpdf/bin
+          # Windows import/export files are only needed while linking
+          find dist/addons/rabidpdf/bin -name '*.exp' -delete
+          find dist/addons/rabidpdf/bin -name '*.lib' -delete
           cp PDFTesting/addons/rabidpdf/rabidpdf.gdextension dist/addons/rabidpdf/
           cp PDFTesting/addons/rabidpdf/plugin.cfg PDFTesting/addons/rabidpdf/plugin.gd dist/addons/rabidpdf/
           cp -r PDFTesting/addons/rabidpdf/demo dist/addons/rabidpdf/demo
