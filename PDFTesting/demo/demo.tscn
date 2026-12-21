@@ -10,8 +10,23 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
 
-[node name="PDFView" parent="." instance=ExtResource("2")]
+[node name="Tabs" type="TabContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+
+[node name="Empty 1" parent="Tabs" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Empty 2" parent="Tabs" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Empty 3" parent="Tabs" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Empty 4" parent="Tabs" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Empty 5" parent="Tabs" instance=ExtResource("2")]
+layout_mode = 2
