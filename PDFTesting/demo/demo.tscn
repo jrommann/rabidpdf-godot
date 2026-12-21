@@ -62,8 +62,16 @@ layout_mode = 2
 size_flags_vertical = 3
 split_offset = 320
 
-[node name="Results" type="ItemList" parent="VBox/Body"]
-custom_minimum_size = Vector2(200, 0)
+[node name="Side" type="TabContainer" parent="VBox/Body"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+
+[node name="Contents" type="Tree" parent="VBox/Body/Side"]
+layout_mode = 2
+hide_root = true
+
+[node name="Search" type="ItemList" parent="VBox/Body/Side"]
+visible = false
 layout_mode = 2
 allow_reselect = true
 

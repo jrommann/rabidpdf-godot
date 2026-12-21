@@ -15,7 +15,9 @@ var _search_timer := Timer.new()
 @onready var match_case: CheckBox = $VBox/SearchBar/MatchCase
 @onready var whole_word: CheckBox = $VBox/SearchBar/WholeWord
 @onready var status: Label = $VBox/SearchBar/Status
-@onready var results: ItemList = $VBox/Body/Results
+@onready var side: TabContainer = $VBox/Body/Side
+@onready var contents: Tree = $VBox/Body/Side/Contents
+@onready var results: ItemList = $VBox/Body/Side/Search
 
 func _ready() -> void:
 	$VBox/Bar/Open.pressed.connect(dialog.popup_centered_ratio.bind(0.7))
@@ -35,6 +37,7 @@ func _ready() -> void:
 	query.text_submitted.connect(func(_t): _search(true))
 	results.item_selected.connect(_on_result_selected)
 	rect.gui_input.connect(_on_page_input)
+	contents.item_selected.connect(_on_contents_selected)
 	_open("res://demo/sample.pdf")
 
 func _open(path: String) -> void:
@@ -48,7 +51,35 @@ func _open(path: String) -> void:
 	print("opened ", path, " pages=", doc.get_page_count())
 	results.clear()
 	status.text = ""
+	_build_contents()
 	_show(0)
+
+# Fills the Tree from doc.get_outline(); each item's metadata is its target page (-1 = none).
+func _build_contents() -> void:
+	contents.clear()
+	var root := contents.create_item() # hidden root
+	var outline := doc.get_outline()
+	if outline.is_empty():
+		var none := contents.create_item(root)
+		none.set_text(0, "(No table of contents)")
+		none.set_selectable(0, false)
+		return
+	_add_outline_items(root, outline, 0)
+
+func _add_outline_items(parent: TreeItem, entries: Array, depth: int) -> void:
+	for e in entries:
+		var item := contents.create_item(parent)
+		var target: int = e["page"]
+		item.set_text(0, e["title"] if target < 0 else "%s  (p. %d)" % [e["title"], target + 1])
+		item.set_metadata(0, target)
+		item.set_selectable(0, target >= 0)
+		_add_outline_items(item, e["children"], depth + 1)
+		item.collapsed = depth >= 1 # top level open, deeper levels collapsed
+
+func _on_contents_selected() -> void:
+	var item := contents.get_selected()
+	if item:
+		_show(item.get_metadata(0))
 
 func _search(jump_to_first: bool) -> void:
 	_search_timer.stop()
@@ -60,6 +91,7 @@ func _search(jump_to_first: bool) -> void:
 	if q.length() < MIN_QUERY_LENGTH:
 		status.text = "Type at least %d characters" % MIN_QUERY_LENGTH
 		return
+	side.current_tab = side.get_tab_idx_from_control(results)
 	var hits := doc.search(q, match_case.button_pressed, whole_word.button_pressed)
 	var total := 0
 	for h in hits:
