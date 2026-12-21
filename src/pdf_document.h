@@ -2,6 +2,8 @@
 
 #include <godot_cpp/classes/image.hpp>
 #include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/variant/array.hpp>
+#include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/color.hpp>
 #include <godot_cpp/variant/packed_byte_array.hpp>
 #include <godot_cpp/variant/string.hpp>
@@ -33,5 +35,7 @@ public:
 	int get_page_count() const;
 	godot::Vector2 get_page_size(int p_index) const;
 	godot::Ref<godot::Image> render_page(int p_index, double p_scale = 1.0, const godot::Color &p_background = godot::Color(1, 1, 1, 1));
+	godot::String get_page_text(int p_index) const;
+	godot::Array search(const godot::String &p_query, bool p_case_sensitive = false, bool p_whole_word = false) const;
 	godot::String get_last_error() const { return last_error; }
 };

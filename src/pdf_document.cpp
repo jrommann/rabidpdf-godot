@@ -1,5 +1,6 @@
 #include "pdf_document.h"
 
+#include <fpdf_text.h>
 #include <fpdfview.h>
 
 #include <godot_cpp/classes/file_access.hpp>
@@ -7,6 +8,7 @@
 #include <godot_cpp/variant/utility_functions.hpp>
 
 #include <mutex>
+#include <vector>
 
 using namespace godot;
 
@@ -41,6 +43,8 @@ void PDFDocument::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_page_count"), &PDFDocument::get_page_count);
 	ClassDB::bind_method(D_METHOD("get_page_size", "index"), &PDFDocument::get_page_size);
 	ClassDB::bind_method(D_METHOD("render_page", "index", "scale", "background"), &PDFDocument::render_page, DEFVAL(1.0), DEFVAL(Color(1, 1, 1, 1)));
+	ClassDB::bind_method(D_METHOD("get_page_text", "index"), &PDFDocument::get_page_text);
+	ClassDB::bind_method(D_METHOD("search", "query", "case_sensitive", "whole_word"), &PDFDocument::search, DEFVAL(false), DEFVAL(false));
 	ClassDB::bind_method(D_METHOD("get_last_error"), &PDFDocument::get_last_error);
 }
 
@@ -163,4 +167,125 @@ Ref<Image> PDFDocument::render_page(int p_index, double p_scale, const Color &p_
 	FPDFBitmap_Destroy(bmp);
 	FPDF_ClosePage(page);
 	return Image::create_from_data(w, h, false, Image::FORMAT_RGBA8, out);
+}
+
+// Collapse all runs of whitespace (including newlines) to single spaces.
+static String normalize_whitespace(const String &p_text) {
+	String out;
+	bool pending_space = false;
+	for (int i = 0; i < p_text.length(); i++) {
+		char32_t ch = p_text[i];
+		if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n' || ch == 0xA0) {
+			pending_space = !out.is_empty();
+		} else {
+			if (pending_space) {
+				out += " ";
+				pending_space = false;
+			}
+			out += String::chr(ch);
+		}
+	}
+	return out;
+}
+
+// Reads p_count characters starting at p_start from a PDFium text page. Caller holds the lock.
+static String read_text_range(FPDF_TEXTPAGE p_text, int p_start, int p_count) {
+	if (p_count <= 0) {
+		return String();
+	}
+	std::vector<char16_t> buf((size_t)p_count + 1);
+	int written = FPDFText_GetText(p_text, p_start, p_count, reinterpret_cast<unsigned short *>(buf.data()));
+	if (written <= 1) {
+		return String();
+	}
+	// PDFium emits U+FFFE for line-end hyphenation; drop it so words rejoin ("ordi-nary" -> "ordinary" is not restored, but no junk glyph remains).
+	std::vector<char16_t> clean;
+	clean.reserve(written);
+	for (int i = 0; i < written - 1; i++) {
+		if (buf[i] != 0xFFFE) {
+			clean.push_back(buf[i]);
+		}
+	}
+	return String::utf16(clean.data(), (int64_t)clean.size());
+}
+
+String PDFDocument::get_page_text(int p_index) const {
+	if (!doc) {
+		return String();
+	}
+	std::lock_guard<std::mutex> lock(pdfium_mutex());
+	if (p_index < 0 || p_index >= FPDF_GetPageCount(doc)) {
+		return String();
+	}
+	FPDF_PAGE page = FPDF_LoadPage(doc, p_index);
+	if (!page) {
+		return String();
+	}
+	String result;
+	FPDF_TEXTPAGE text = FPDFText_LoadPage(page);
+	if (text) {
+		result = read_text_range(text, 0, FPDFText_CountChars(text));
+		FPDFText_ClosePage(text);
+	}
+	FPDF_ClosePage(page);
+	return result;
+}
+
+Array PDFDocument::search(const String &p_query, bool p_case_sensitive, bool p_whole_word) const {
+	Array results;
+	String query = p_query.strip_edges();
+	if (!doc || query.is_empty()) {
+		return results;
+	}
+	Char16String q16 = query.utf16();
+	unsigned long flags = (p_case_sensitive ? FPDF_MATCHCASE : 0) | (p_whole_word ? FPDF_MATCHWHOLEWORD : 0);
+	const int SNIPPET_BEFORE = 40;
+	const int SNIPPET_AFTER = 80;
+
+	int page_count = get_page_count();
+	for (int i = 0; i < page_count; i++) {
+		// Lock per page so a long search does not starve other documents.
+		std::lock_guard<std::mutex> lock(pdfium_mutex());
+		FPDF_PAGE page = FPDF_LoadPage(doc, i);
+		if (!page) {
+			continue;
+		}
+		FPDF_TEXTPAGE text = FPDFText_LoadPage(page);
+		if (text) {
+			FPDF_SCHHANDLE sch = FPDFText_FindStart(text, reinterpret_cast<const unsigned short *>(q16.get_data()), flags, 0);
+			if (sch) {
+				int matches = 0;
+				int first_index = 0;
+				int first_len = 0;
+				while (FPDFText_FindNext(sch)) {
+					if (matches == 0) {
+						first_index = FPDFText_GetSchResultIndex(sch);
+						first_len = FPDFText_GetSchCount(sch);
+					}
+					matches++;
+				}
+				if (matches > 0) {
+					int total = FPDFText_CountChars(text);
+					int start = MAX(0, first_index - SNIPPET_BEFORE);
+					int len = MIN(total - start, (first_index - start) + first_len + SNIPPET_AFTER);
+					String snippet = normalize_whitespace(read_text_range(text, start, len));
+					if (start > 0) {
+						snippet = "..." + snippet;
+					}
+					if (start + len < total) {
+						snippet += "...";
+					}
+					Dictionary d;
+					d["page"] = i;
+					d["count"] = matches;
+					d["snippet"] = snippet;
+					results.push_back(d);
+				}
+				FPDFText_FindClose(sch);
+			}
+			FPDFText_ClosePage(text);
+		}
+		FPDF_ClosePage(page);
+	}
+	return results;
 }
