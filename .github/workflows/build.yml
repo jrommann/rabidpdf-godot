@@ -1,0 +1,105 @@
+name: build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  PDFIUM_TAG: chromium/8218
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x86_64, runner: windows-latest, platform: windows, arch: x86_64, pdfium_os: win, pdfium_arch: x64 }
+          - { name: linux-x86_64, runner: ubuntu-24.04, platform: linux, arch: x86_64, pdfium_os: linux, pdfium_arch: x64 }
+          - { name: linux-arm64, runner: ubuntu-24.04-arm, platform: linux, arch: arm64, pdfium_os: linux, pdfium_arch: arm64 }
+          - { name: macos-universal, runner: macos-latest, platform: macos, arch: universal, pdfium_os: mac, pdfium_arch: univ }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install SCons
+        run: python -m pip install scons
+
+      - name: Fetch PDFium
+        run: python tools/fetch_pdfium.py ${{ matrix.pdfium_os }} ${{ matrix.pdfium_arch }} ${{ env.PDFIUM_TAG }}
+
+      - name: Build (debug + release)
+        shell: bash
+        run: |
+          for target in template_debug template_release; do
+            scons platform=${{ matrix.platform }} arch=${{ matrix.arch }} target=$target -j4
+          done
+
+      - name: Fetch Godot
+        id: godot
+        shell: bash
+        run: echo "bin=$(python tools/fetch_godot.py $GODOT_VERSION godot-bin)" >> "$GITHUB_OUTPUT"
+
+      - name: Import project
+        shell: bash
+        run: '"${{ steps.godot.outputs.bin }}" --headless --path PDFTesting --import || true'
+
+      - name: Run tests (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        working-directory: PDFTesting
+        env:
+          GODOT_BIN: ${{ steps.godot.outputs.bin }}
+        run: addons\gdUnit4\runtest.cmd -a res://tests --continue
+
+      - name: Run tests (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        working-directory: PDFTesting
+        env:
+          GODOT_BIN: ${{ steps.godot.outputs.bin }}
+        run: bash addons/gdUnit4/runtest.sh -a res://tests --continue
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-${{ matrix.name }}
+          path: PDFTesting/reports
+          if-no-files-found: ignore
+
+      - name: Upload addon
+        uses: actions/upload-artifact@v4
+        with:
+          name: rabidpdf-${{ matrix.name }}
+          path: PDFTesting/addons/rabidpdf/bin
+          if-no-files-found: error
+
+  package:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rabidpdf-*
+          path: bin
+          merge-multiple: true
+      - name: Assemble addon
+        run: |
+          mkdir -p dist/addons/rabidpdf
+          cp -r bin dist/addons/rabidpdf/bin
+          cp PDFTesting/addons/rabidpdf/rabidpdf.gdextension dist/addons/rabidpdf/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rabidpdf-addon
+          path: dist
