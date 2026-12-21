@@ -52,7 +52,7 @@ func _ready() -> void:
     $TextureRect.texture = ImageTexture.create_from_image(doc.render_page(0, 2.0))
 ```
 
-A complete example with page navigation, search, a table of contents tree and a file browser is in [`PDFTesting/demo/`](PDFTesting/demo/) (`demo.tscn` / `demo.gd`).
+A complete example is in [`PDFTesting/demo/`](PDFTesting/demo/): `pdf_view.tscn` is a reusable viewer (page view, page spinner, search, table of contents tree, file browser), and `demo.tscn` shows five of them in tabs, each with its own document. Copy `pdf_view.tscn` / `pdf_view.gd` into your project if you want a ready-made viewer.
 
 ### Notes for your own project
 - Requires Godot **4.7 or newer** (`compatibility_minimum = "4.7"`).
