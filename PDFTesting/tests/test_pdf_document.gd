@@ -134,3 +134,51 @@ func test_independent_documents() -> void:
 	doc.close()
 	assert_int(other.get_page_count()).is_equal(2)
 	assert_object(other.render_page(1)).is_not_null()
+
+# --- text extraction and search -------------------------------------------
+
+func test_get_page_text() -> void:
+	doc.open(SAMPLE)
+	assert_str(doc.get_page_text(0)).contains("Hello RabidPDF page 1")
+	assert_str(doc.get_page_text(1)).contains("Second page")
+
+func test_get_page_text_invalid() -> void:
+	assert_str(doc.get_page_text(0)).is_empty() # closed
+	doc.open(SAMPLE)
+	assert_str(doc.get_page_text(-1)).is_empty()
+	assert_str(doc.get_page_text(99)).is_empty()
+
+func test_search_finds_matching_page_only() -> void:
+	doc.open(SAMPLE)
+	var r := doc.search("second")
+	assert_int(r.size()).is_equal(1)
+	assert_int(r[0]["page"]).is_equal(1)
+	assert_int(r[0]["count"]).is_equal(1)
+	assert_str(r[0]["snippet"]).contains("Second page")
+
+func test_search_multiple_pages() -> void:
+	doc.open(SAMPLE)
+	var r := doc.search("page")
+	assert_int(r.size()).is_equal(2)
+	assert_int(r[0]["page"]).is_equal(0)
+	assert_int(r[1]["page"]).is_equal(1)
+
+func test_search_case_sensitive() -> void:
+	doc.open(SAMPLE)
+	assert_int(doc.search("rabidpdf").size()).is_equal(1)
+	assert_int(doc.search("rabidpdf", true).size()).is_equal(0)
+	assert_int(doc.search("RabidPDF", true).size()).is_equal(1)
+
+func test_search_whole_word() -> void:
+	doc.open(SAMPLE)
+	assert_int(doc.search("Rabid").size()).is_equal(1)
+	assert_int(doc.search("Rabid", false, true).size()).is_equal(0)
+
+func test_search_no_match_and_empty_query() -> void:
+	doc.open(SAMPLE)
+	assert_int(doc.search("zzzqqq").size()).is_equal(0)
+	assert_int(doc.search("").size()).is_equal(0)
+	assert_int(doc.search("   ").size()).is_equal(0)
+
+func test_search_when_closed() -> void:
+	assert_int(doc.search("page").size()).is_equal(0)
