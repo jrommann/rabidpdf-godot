@@ -27,6 +27,7 @@ var _search_timer := Timer.new()
 @onready var side: TabContainer = $VBox/Body/Side
 @onready var contents: Tree = $VBox/Body/Side/Contents
 @onready var results: ItemList = $VBox/Body/Side/Search
+@onready var page_text: TextEdit = $VBox/Body/Side/Text
 
 func _ready() -> void:
 	$VBox/Bar/Open.pressed.connect(dialog.popup_centered_ratio.bind(0.7))
@@ -69,6 +70,7 @@ func open_pdf(path: String) -> void:
 	results.clear()
 	status.text = ""
 	_build_contents()
+	page_text.text = "" # cleared in case the new document has no pages
 	_show(0)
 
 # Fills the Tree from doc.get_outline(); each item's metadata is its target page (-1 = none).
@@ -138,6 +140,8 @@ func _show(i: int) -> void:
 	if i < 0 or i >= doc.get_page_count():
 		return
 	page = i
+	page_text.text = doc.get_page_text(i)
+	page_text.scroll_vertical = 0
 	var img := doc.render_page(i, 2.0)
 	if img == null:
 		label.text = doc.get_last_error()

@@ -90,6 +90,12 @@ visible = false
 layout_mode = 2
 allow_reselect = true
 
+[node name="Text" type="TextEdit" parent="VBox/Body/Side"]
+visible = false
+layout_mode = 2
+editable = false
+wrap_mode = 1
+
 [node name="Page" type="TextureRect" parent="VBox/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
