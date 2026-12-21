@@ -38,5 +38,6 @@ public:
 	godot::String get_page_text(int p_index) const;
 	godot::Array search(const godot::String &p_query, bool p_case_sensitive = false, bool p_whole_word = false) const;
 	godot::Array get_outline() const;
+	static godot::String get_version();
 	godot::String get_last_error() const { return last_error; }
 };

@@ -32,6 +32,14 @@ static Error map_pdfium_error(unsigned long p_err, String &r_msg) {
 	}
 }
 
+#ifndef RABIDPDF_VERSION
+#define RABIDPDF_VERSION "0.0.0-unknown"
+#endif
+
+String PDFDocument::get_version() {
+	return RABIDPDF_VERSION;
+}
+
 PDFDocument::~PDFDocument() {
 	close();
 }
@@ -47,6 +55,7 @@ void PDFDocument::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_page_text", "index"), &PDFDocument::get_page_text);
 	ClassDB::bind_method(D_METHOD("search", "query", "case_sensitive", "whole_word"), &PDFDocument::search, DEFVAL(false), DEFVAL(false));
 	ClassDB::bind_method(D_METHOD("get_outline"), &PDFDocument::get_outline);
+	ClassDB::bind_static_method("PDFDocument", D_METHOD("get_version"), &PDFDocument::get_version);
 	ClassDB::bind_method(D_METHOD("get_last_error"), &PDFDocument::get_last_error);
 }
 

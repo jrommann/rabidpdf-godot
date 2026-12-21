@@ -12,6 +12,8 @@ pdfium_dir = os.path.join("thirdparty", "pdfium", f"{pdfium_os}-{pdfium_arch}")
 if not os.path.isdir(pdfium_dir):
     raise SystemExit(f"PDFium not found at {pdfium_dir}; run: python tools/fetch_pdfium.py {pdfium_os} {pdfium_arch}")
 
+version = open("VERSION").read().strip()
+env.Append(CPPDEFINES=[("RABIDPDF_VERSION", '\\"%s\\"' % version)])
 env.Append(CPPPATH=["src/", os.path.join(pdfium_dir, "include")])
 sources = Glob("src/*.cpp")
 
