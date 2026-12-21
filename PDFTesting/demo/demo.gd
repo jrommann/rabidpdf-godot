@@ -3,6 +3,11 @@ extends Control
 var doc := PDFDocument.new()
 var page := 0
 
+const MIN_QUERY_LENGTH := 2
+const SEARCH_DELAY := 0.25 # seconds of typing pause before a live search runs
+
+var _search_timer := Timer.new()
+
 @onready var rect: TextureRect = $VBox/Body/Page
 @onready var label: Label = $VBox/Bar/Label
 @onready var dialog: FileDialog = $FileDialog
@@ -17,8 +22,17 @@ func _ready() -> void:
 	dialog.file_selected.connect(_open)
 	$VBox/Bar/Prev.pressed.connect(func(): _show(page - 1))
 	$VBox/Bar/Next.pressed.connect(func(): _show(page + 1))
-	$VBox/SearchBar/Search.pressed.connect(_search)
-	query.text_submitted.connect(func(_t): _search())
+	_search_timer.one_shot = true
+	_search_timer.wait_time = SEARCH_DELAY
+	_search_timer.timeout.connect(_search.bind(false))
+	add_child(_search_timer)
+	# Live search: wait for a short typing pause so a long PDF isn't searched on every keystroke.
+	query.text_changed.connect(func(_t): _search_timer.start())
+	match_case.toggled.connect(func(_on): _search(false))
+	whole_word.toggled.connect(func(_on): _search(false))
+	# Enter or the button search immediately and jump to the first result.
+	$VBox/SearchBar/Search.pressed.connect(_search.bind(true))
+	query.text_submitted.connect(func(_t): _search(true))
 	results.item_selected.connect(_on_result_selected)
 	_open("res://demo/sample.pdf")
 
@@ -35,11 +49,15 @@ func _open(path: String) -> void:
 	status.text = ""
 	_show(0)
 
-func _search() -> void:
+func _search(jump_to_first: bool) -> void:
+	_search_timer.stop()
 	results.clear()
 	var q := query.text.strip_edges()
 	if q.is_empty():
 		status.text = ""
+		return
+	if q.length() < MIN_QUERY_LENGTH:
+		status.text = "Type at least %d characters" % MIN_QUERY_LENGTH
 		return
 	var hits := doc.search(q, match_case.button_pressed, whole_word.button_pressed)
 	var total := 0
@@ -49,7 +67,8 @@ func _search() -> void:
 		results.set_item_metadata(idx, h["page"])
 		results.set_item_tooltip(idx, h["snippet"])
 	status.text = "%d matches on %d pages" % [total, hits.size()] if hits.size() > 0 else "No matches"
-	if hits.size() > 0:
+	# Live searches leave the page alone so it doesn't flip while typing.
+	if jump_to_first and hits.size() > 0:
 		results.select(0)
 		_on_result_selected(0)
 
