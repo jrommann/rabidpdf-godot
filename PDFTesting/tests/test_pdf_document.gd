@@ -182,3 +182,27 @@ func test_search_no_match_and_empty_query() -> void:
 
 func test_search_when_closed() -> void:
 	assert_int(doc.search("page").size()).is_equal(0)
+
+# --- table of contents -----------------------------------------------------
+
+func test_outline_structure() -> void:
+	doc.open(SAMPLE)
+	var o := doc.get_outline()
+	assert_int(o.size()).is_equal(2)
+	assert_str(o[0]["title"]).is_equal("Chapter 1")
+	assert_int(o[0]["page"]).is_equal(0)
+	assert_int(o[0]["children"].size()).is_equal(1)
+	assert_str(o[0]["children"][0]["title"]).is_equal("Section 1.1")
+	assert_int(o[0]["children"][0]["page"]).is_equal(0)
+	assert_str(o[1]["title"]).is_equal("Chapter 2")
+	assert_int(o[1]["page"]).is_equal(1)
+	assert_int(o[1]["children"].size()).is_equal(0)
+
+func test_outline_closed_document() -> void:
+	assert_int(doc.get_outline().size()).is_equal(0)
+
+func test_outline_missing_in_pdf() -> void:
+	# Minimal PDF without /Outlines.
+	var pdf := "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>\nendobj\ntrailer\n<< /Root 1 0 R /Size 4 >>\n%%EOF\n"
+	assert_int(doc.open_from_buffer(pdf.to_utf8_buffer())).is_equal(OK)
+	assert_int(doc.get_outline().size()).is_equal(0)
