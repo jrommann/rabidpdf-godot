@@ -1,5 +1,6 @@
 #include "pdf_document.h"
 
+#include <fpdf_doc.h>
 #include <fpdf_text.h>
 #include <fpdfview.h>
 
@@ -45,6 +46,7 @@ void PDFDocument::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("render_page", "index", "scale", "background"), &PDFDocument::render_page, DEFVAL(1.0), DEFVAL(Color(1, 1, 1, 1)));
 	ClassDB::bind_method(D_METHOD("get_page_text", "index"), &PDFDocument::get_page_text);
 	ClassDB::bind_method(D_METHOD("search", "query", "case_sensitive", "whole_word"), &PDFDocument::search, DEFVAL(false), DEFVAL(false));
+	ClassDB::bind_method(D_METHOD("get_outline"), &PDFDocument::get_outline);
 	ClassDB::bind_method(D_METHOD("get_last_error"), &PDFDocument::get_last_error);
 }
 
@@ -288,4 +290,52 @@ Array PDFDocument::search(const String &p_query, bool p_case_sensitive, bool p_w
 		FPDF_ClosePage(page);
 	}
 	return results;
+}
+
+static String bookmark_title(FPDF_BOOKMARK p_bookmark) {
+	unsigned long bytes = FPDFBookmark_GetTitle(p_bookmark, nullptr, 0); // includes the UTF-16 terminator
+	if (bytes <= 2) {
+		return String();
+	}
+	std::vector<char16_t> buf(bytes / 2);
+	FPDFBookmark_GetTitle(p_bookmark, buf.data(), bytes);
+	return String::utf16(buf.data(), (int64_t)buf.size() - 1);
+}
+
+static int bookmark_page(FPDF_DOCUMENT p_doc, FPDF_BOOKMARK p_bookmark) {
+	FPDF_DEST dest = FPDFBookmark_GetDest(p_doc, p_bookmark);
+	if (!dest) {
+		FPDF_ACTION action = FPDFBookmark_GetAction(p_bookmark);
+		if (action && FPDFAction_GetType(action) == PDFACTION_GOTO) {
+			dest = FPDFAction_GetDest(p_doc, action);
+		}
+	}
+	return dest ? FPDFDest_GetDestPageIndex(p_doc, dest) : -1; // -1: no in-document target
+}
+
+// Caller holds the lock. Depth and node limits guard against malformed, self-referencing outlines.
+static Array read_outline_level(FPDF_DOCUMENT p_doc, FPDF_BOOKMARK p_parent, int p_depth, int &r_budget) {
+	Array items;
+	const int MAX_DEPTH = 32;
+	if (p_depth > MAX_DEPTH) {
+		return items;
+	}
+	for (FPDF_BOOKMARK b = FPDFBookmark_GetFirstChild(p_doc, p_parent); b && r_budget > 0; b = FPDFBookmark_GetNextSibling(p_doc, b)) {
+		r_budget--;
+		Dictionary d;
+		d["title"] = bookmark_title(b);
+		d["page"] = bookmark_page(p_doc, b);
+		d["children"] = read_outline_level(p_doc, b, p_depth + 1, r_budget);
+		items.push_back(d);
+	}
+	return items;
+}
+
+Array PDFDocument::get_outline() const {
+	if (!doc) {
+		return Array();
+	}
+	std::lock_guard<std::mutex> lock(pdfium_mutex());
+	int budget = 100000;
+	return read_outline_level(doc, nullptr, 0, budget);
 }

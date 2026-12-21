@@ -37,5 +37,6 @@ public:
 	godot::Ref<godot::Image> render_page(int p_index, double p_scale = 1.0, const godot::Color &p_background = godot::Color(1, 1, 1, 1));
 	godot::String get_page_text(int p_index) const;
 	godot::Array search(const godot::String &p_query, bool p_case_sensitive = false, bool p_whole_word = false) const;
+	godot::Array get_outline() const;
 	godot::String get_last_error() const { return last_error; }
 };
