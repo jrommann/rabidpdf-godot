@@ -4,9 +4,11 @@ extends Control
 
 const MAX_TITLE_LENGTH := 24
 
-@onready var tabs: TabContainer = $Tabs
+@onready var tabs: TabContainer = $VBox/Tabs
+@onready var version_label: Label = $VBox/Version
 
 func _ready() -> void:
+	version_label.text = "RabidPDF v%s" % PDFDocument.get_version()
 	for i in tabs.get_tab_count():
 		var view := tabs.get_tab_control(i) as PDFView
 		view.opened.connect(_on_view_opened.bind(i))
