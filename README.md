@@ -140,5 +140,10 @@ godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
 | `PDFTesting/` | Godot test project: addon output, demo scene, tests, export preset |
 | `.github/workflows/build.yml` | CI build and test matrix |
 
+## Changelog
+
+### 1.1.0 — 2026-12-24
+- Added built-in editor documentation: every `PDFDocument` method now ships with a description, parameter docs and return-value info in `doc_classes/`, compiled into the extension library. Descriptions appear in the editor's documentation panel and as script-editor tooltips.
+
 ## License
 MIT, see `LICENSE`. PDFium (BSD-3-Clause / Apache-2.0, fetched at build time, not stored in this repo) and godot-cpp (MIT) keep their own licenses; PDFium's license files ship inside its download under `licenses/`.
