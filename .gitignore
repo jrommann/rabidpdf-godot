@@ -84,6 +84,7 @@ $RECYCLE.BIN/
 *.ilk
 godot-bin/
 thirdparty/pdfium/
+src/gen/
 PDFTesting/addons/rabidpdf/bin/
 PDFTesting/reports/
 skills/

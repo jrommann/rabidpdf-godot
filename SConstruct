@@ -17,6 +17,12 @@ env.Append(CPPDEFINES=[("RABIDPDF_VERSION", '\\"%s\\"' % version)])
 env.Append(CPPPATH=["src/", os.path.join(pdfium_dir, "include")])
 sources = Glob("src/*.cpp")
 
+# Embed doc_classes/*.xml as compiled-in editor documentation (docs panel + tooltips).
+# Deliberately NOT gated by target: the stable editor loads the template_release library,
+# so the doc data must be compiled into every target or the docs silently disappear.
+doc_data = env.GodotCPPDocData("src/gen/doc_data.gen.cpp", source=Glob("doc_classes/*.xml"))
+sources.append(doc_data)
+
 if platform == "windows":
     env.Append(LIBPATH=[os.path.join(pdfium_dir, "lib")], LIBS=["pdfium.dll"])
     runtime = os.path.join(pdfium_dir, "bin", "pdfium.dll")
