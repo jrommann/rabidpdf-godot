@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PDFDocument" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Reads, renders, and searches PDF documents using PDFium.
+	</brief_description>
+	<description>
+		[code]PDFDocument[/code] loads PDF files from disk or from memory, reports how many pages they contain and how large each page is, renders pages to an [Image], extracts a page's text, searches the whole document for a string, and reads the document outline (bookmarks). It is a thin wrapper around the PDFium library, so it opens most PDF versions, including password-protected documents when a password is supplied.
+		Open a document with [method open] or [method open_from_buffer], then query it. Every method is safe to call on a closed document: it returns an empty or zero result instead of crashing. Call [method get_last_error] after a failed [code]open[/code] for a human-readable reason.
+		All PDFium calls are serialized internally with a mutex, so a single instance can be shared across threads, although a long-running [method search] on one document will briefly block calls into other documents.
+		Code examples are not included; see the methods below for each operation.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="open">
+			<return type="Error" />
+			<param index="0" name="path" type="String" />
+			<param index="1" name="password" type="String" default="&quot;&quot;" />
+			<description>
+				Opens the PDF at [code]path[/code] and makes it the active document, replacing any document that was open. The file is read through Godot's [FileAccess], so [code]res://[/code], [code]user://[/code] and non-ASCII paths all work. Returns [code]OK[/code] on success, otherwise a matching [Enum] error code; call [method get_last_error] for a human-readable description. An empty [code]password[/code] means "no password".
+			</description>
+		</method>
+		<method name="open_from_buffer">
+			<return type="Error" />
+			<param index="0" name="data" type="PackedByteArray" />
+			<param index="1" name="password" type="String" default="&quot;&quot;" />
+			<description>
+				Opens a PDF from raw bytes held in [code]data[/code], replacing any document that was open. The bytes are copied internally, so the caller does not need to keep the buffer alive afterwards. Returns [code]OK[/code] on success, [code]ERR_INVALID_DATA[/code] if the buffer is empty, otherwise a matching error code; call [method get_last_error] for details.
+			</description>
+		</method>
+		<method name="close">
+			<return type="void" />
+			<description>
+				Closes the active document and releases its memory. Safe to call at any time, including when no document is open; the document is also closed automatically when the [code]PDFDocument[/code] is freed.
+			</description>
+		</method>
+		<method name="is_open">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if a document is currently open, otherwise [code]false[/code].
+			</description>
+		</method>
+		<method name="get_page_count">
+			<return type="int" />
+			<description>
+				Returns the number of pages in the open document, or [code]0[/code] if no document is open.
+			</description>
+		</method>
+		<method name="get_page_size">
+			<return type="Vector2" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the size of page [code]index[/code] in points (1/72 inch), as a [Vector2]. Returns a zero [Vector2] if no document is open or [code]index[/code] is out of range.
+			</description>
+		</method>
+		<method name="render_page">
+			<return type="Image" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="scale" type="float" default="1" />
+			<param index="2" name="background" type="Color" default="Color(1, 1, 1, 1)" />
+			<description>
+				Renders page [code]index[/code] to a new [Image] using [code]scale[/code] as a magnification factor (1.0 is the page's native size in points). [code]background[/code] is the color filled behind the page; pass a fully transparent [Color] to get transparency. Returns an empty [Image] if no document is open, [code]index[/code] is out of range, [code]scale[/code] is not positive, or the resulting image would exceed 16384 pixels on either side.
+			</description>
+		</method>
+		<method name="get_page_text">
+			<return type="String" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the text content of page [code]index[/code] as a [String], preserving the page's own line breaks and spacing. Returns an empty [String] if no document is open, [code]index[/code] is out of range, or the page has no text layer (for example a scanned image).
+			</description>
+		</method>
+		<method name="search">
+			<return type="Array" />
+			<param index="0" name="query" type="String" />
+			<param index="1" name="case_sensitive" type="bool" default="false" />
+			<param index="2" name="whole_word" type="bool" default="false" />
+			<description>
+				Searches every page for [code]query[/code] and returns an [Array] with one [Dictionary] per matching page. Each dictionary contains: [code]page[/code] ([int], the zero-based page index), [code]count[/code] ([int], how many matches occur on that page) and [code]snippet[/code] ([String], an excerpt of text around the first match, with runs of whitespace collapsed and [code]...[/code] marking elided text). Set [code]case_sensitive[/code] or [code]whole_word[/code] to [code]true[/code] to tighten the match. Returns an empty [Array] if no document is open or [code]query[/code] is empty.
+			</description>
+		</method>
+		<method name="get_outline">
+			<return type="Array" />
+			<description>
+				Returns the document's outline (bookmarks) as a nested [Array]. Each element is a [Dictionary] with: [code]title[/code] ([String], the bookmark's label), [code]page[/code] ([int], the zero-based target page, or [code]-1[/code] when the bookmark does not point inside the document) and [code]children[/code] ([Array], any nested sub-bookmarks, in the same format). Returns an empty [Array] if no document is open. Very deep or malformed outlines are truncated to keep the call bounded.
+			</description>
+		</method>
+		<method name="get_version">
+			<return type="String" />
+			<description>
+				Returns the RabidPDF extension version as a [String]. This is a static method: call it on the class ([code]PDFDocument.get_version()[/code]), not on an instance.
+			</description>
+		</method>
+		<method name="get_last_error">
+			<return type="String" />
+			<description>
+				Returns a human-readable description of the most recent error, typically from [method open], [method open_from_buffer] or [method render_page]. Returns an empty [String] when there is no error. The message is cleared whenever an operation succeeds.
+			</description>
+		</method>
+	</methods>
+	<members>
+	</members>
+	<signals>
+	</signals>
+	<constants>
+	</constants>
+</class>
