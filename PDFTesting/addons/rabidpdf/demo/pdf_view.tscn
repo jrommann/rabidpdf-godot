@@ -1,110 +1,119 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c6p6a4dqjendl"]
 
-[ext_resource type="Script" path="res://addons/rabidpdf/demo/pdf_view.gd" id="1"]
+[ext_resource type="Script" uid="uid://co4unl1ch3gxm" path="res://addons/rabidpdf/demo/pdf_view.gd" id="1"]
 
-[node name="PDFView" type="Control"]
+[node name="PDFView" type="Control" unique_id=43519515]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1")
 
-[node name="VBox" type="VBoxContainer" parent="."]
+[node name="VBox" type="VBoxContainer" parent="." unique_id=1095690228]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Bar" type="HBoxContainer" parent="VBox"]
+[node name="Bar" type="HBoxContainer" parent="VBox" unique_id=1633485825]
 layout_mode = 2
 
-[node name="Open" type="Button" parent="VBox/Bar"]
+[node name="Open" type="Button" parent="VBox/Bar" unique_id=780132698]
 layout_mode = 2
 text = "Open PDF..."
 
-[node name="Prev" type="Button" parent="VBox/Bar"]
+[node name="Prev" type="Button" parent="VBox/Bar" unique_id=1107975971]
 layout_mode = 2
 text = "Prev"
 
-[node name="Next" type="Button" parent="VBox/Bar"]
+[node name="Next" type="Button" parent="VBox/Bar" unique_id=1829684418]
 layout_mode = 2
 text = "Next"
 
-[node name="PageText" type="Label" parent="VBox/Bar"]
+[node name="PageText" type="Label" parent="VBox/Bar" unique_id=213744902]
 layout_mode = 2
 text = "Page"
 
-[node name="PageSpin" type="SpinBox" parent="VBox/Bar"]
+[node name="PageSpin" type="SpinBox" parent="VBox/Bar" unique_id=488206916]
 layout_mode = 2
 min_value = 1.0
 max_value = 1.0
 value = 1.0
 rounded = true
 
-[node name="TotalPages" type="Label" parent="VBox/Bar"]
+[node name="TotalPages" type="Label" parent="VBox/Bar" unique_id=1660631870]
 layout_mode = 2
 text = "/ 1"
 
-[node name="Label" type="Label" parent="VBox/Bar"]
+[node name="Label" type="Label" parent="VBox/Bar" unique_id=1128541949]
 layout_mode = 2
 
-[node name="SearchBar" type="HBoxContainer" parent="VBox"]
+[node name="SearchBar" type="HBoxContainer" parent="VBox" unique_id=126465498]
 layout_mode = 2
 
-[node name="Query" type="LineEdit" parent="VBox/SearchBar"]
+[node name="Query" type="LineEdit" parent="VBox/SearchBar" unique_id=1581752692]
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Search text in PDF..."
 clear_button_enabled = true
 
-[node name="MatchCase" type="CheckBox" parent="VBox/SearchBar"]
+[node name="MatchCase" type="CheckBox" parent="VBox/SearchBar" unique_id=836330329]
 layout_mode = 2
 text = "Match case"
 
-[node name="WholeWord" type="CheckBox" parent="VBox/SearchBar"]
+[node name="WholeWord" type="CheckBox" parent="VBox/SearchBar" unique_id=2034428567]
 layout_mode = 2
 text = "Whole word"
 
-[node name="Search" type="Button" parent="VBox/SearchBar"]
+[node name="Search" type="Button" parent="VBox/SearchBar" unique_id=714045023]
 layout_mode = 2
 text = "Search"
 
-[node name="Status" type="Label" parent="VBox/SearchBar"]
+[node name="Status" type="Label" parent="VBox/SearchBar" unique_id=415961571]
 layout_mode = 2
 
-[node name="Body" type="HSplitContainer" parent="VBox"]
+[node name="Body" type="HSplitContainer" parent="VBox" unique_id=224946364]
 layout_mode = 2
 size_flags_vertical = 3
+split_offsets = PackedInt32Array(320)
 split_offset = 320
 
-[node name="Side" type="TabContainer" parent="VBox/Body"]
+[node name="Side" type="TabContainer" parent="VBox/Body" unique_id=1935286430]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
+current_tab = 0
 
-[node name="Contents" type="Tree" parent="VBox/Body/Side"]
+[node name="Contents" type="Tree" parent="VBox/Body/Side" unique_id=692192495]
 layout_mode = 2
 hide_root = true
+metadata/_tab_index = 0
 
-[node name="Search" type="ItemList" parent="VBox/Body/Side"]
+[node name="Search" type="ItemList" parent="VBox/Body/Side" unique_id=1079171549]
 visible = false
 layout_mode = 2
 allow_reselect = true
+metadata/_tab_index = 1
 
-[node name="Text" type="TextEdit" parent="VBox/Body/Side"]
+[node name="Text" type="TextEdit" parent="VBox/Body/Side" unique_id=491739433]
 visible = false
 layout_mode = 2
 editable = false
 wrap_mode = 1
+metadata/_tab_index = 2
 
-[node name="Page" type="TextureRect" parent="VBox/Body"]
+[node name="Page" type="TextureRect" parent="VBox/Body" unique_id=1701413295]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 0
 expand_mode = 1
 stretch_mode = 5
 
-[node name="FileDialog" type="FileDialog" parent="."]
-title = "Open a PDF"
+[node name="FileDialog" type="FileDialog" parent="." unique_id=473634355]
+title = "Open a File"
 size = Vector2i(800, 500)
 ok_button_text = "Open"
 file_mode = 0
